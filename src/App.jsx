@@ -205,28 +205,56 @@ async function deleteChatContext(chatId) {
 }
 
 // Convert \( \) and \[ \] math delimiters (and bare bracket blocks) to $ and $$ so KaTeX renders them.
+
 function normalizeMath(text) {
   if (typeof text !== "string" || !text) return text;
+
   const display = (inner) => `\n\n$$\n${inner.trim()}\n$$\n\n`;
+
   // Leave code blocks and inline code untouched.
   return text
     .split(/(```[\s\S]*?```|`[^`\n]*`)/g)
     .map((part, i) => {
       if (i % 2 === 1) return part;
+
       let out = part;
-      // \[ ... \]  and  \( ... \)
-      out = out.replace(/\\{1,2}\[([\s\S]+?)\\{1,2}\]/g, (_m, inner) => display(inner));
-      out = out.replace(/\\{1,2}\(([\s\S]+?)\\{1,2}\)/g, (_m, inner) => `$${inner.trim()}$`);
-      // Bare "[ \frac{1}{2} ]" lines (single or multi-line) that hold LaTeX commands.
-      out = out.replace(/^[ \t]*\[[ \t]*\n?([^\]]*?\\[a-zA-Z]+[^\]]*?)\n?[ \t]*\][ \t]*$/gm, (_m, inner) => display(inner));
-      // Single-line $$ ... $$ must be a real display block (own lines).
-      out = out.replace(/^[ \t]*\$\$([^\n$]+?)\$\$[ \t]*$/gm, (_m, inner) => display(inner));
-      // KaTeX has no rupee glyph: draw it with a normal font through a macro.
-      out = out.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+\$/g, (m) => m.replace(/₹/g, "\\rupee "));
+
+      // Convert \[...\] and \(...\) delimiters.
+      out = out.replace(/\\{1,2}\[([\s\S]+?)\\{1,2}\]/g,
+        (_m, inner) => display(inner));
+
+      out = out.replace(/\\{1,2}\(([\s\S]+?)\\{1,2}\)/g,
+        (_m, inner) => `$${inner.trim()}$`);
+
+      // Convert bare bracketed LaTeX blocks.
+      out = out.replace(
+        /^[ \t]*\[[ \t]*\n?([^\]]*?\\[a-zA-Z]+[^\]]*?)\n?[ \t]*\][ \t]*$/gm,
+        (_m, inner) => display(inner)
+      );
+
+      // Convert standalone, unwrapped LaTeX formula lines.
+      out = out.replace(
+        /^([ \t]*\\(?:frac|dfrac|tfrac|sqrt|sum|prod|int|lim|times|cdot|div|pm|approx|neq|leq|geq|pi|alpha|beta|theta|text|mathrm|begin)\b[^\n]*[ \t]*)$/gm,
+        (line) => display(line)
+      );
+
+      // Put single-line display math on separate lines.
+      out = out.replace(
+        /^[ \t]*\$\$([^\n$]+?)\$\$[ \t]*$/gm,
+        (_m, inner) => display(inner)
+      );
+
+      // Preserve the rupee symbol outside KaTeX's unsupported glyph.
+      out = out.replace(
+        /\$\$[\s\S]+?\$\$|\$[^$\n]+\$/g,
+        (m) => m.replace(/₹/g, "\\rupee ")
+      );
+
       return out;
     })
     .join("");
 }
+
 
 const KATEX_OPTIONS = {
   strict: false,

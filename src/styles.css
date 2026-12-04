@@ -747,7 +747,8 @@ input:focus-visible {
 }
 
 .gb-message-text table {
-  display: block;
+  display: table;
+  width: fit-content;
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
@@ -3015,3 +3016,12 @@ html, body, #root { background:#020306; }
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .gb-output-block code { color: inherit; font: inherit; }
+
+/* Fix unnecessary empty space in AI response tables */
+.gb-message-text table {
+  display: table !important;
+  width: max-content !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+}
