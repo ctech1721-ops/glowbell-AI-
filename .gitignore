@@ -8,3 +8,5 @@ dist/
 *.speed-backup
 
 glowbell-AI--main/
+
+!.env.example

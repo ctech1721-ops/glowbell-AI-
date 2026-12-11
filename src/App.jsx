@@ -5,7 +5,7 @@ import {
   Eye, ArrowLeft, Download, FileText, LogOut, StickyNote,
   Mic, MicOff, Square, Volume2, VolumeX, Pencil, ThumbsUp, ThumbsDown,
   Search, ArrowDown, SlidersHorizontal, Ghost, FileDown, MoreHorizontal,
-  Lightbulb, Code2, Rocket, Calculator, CalendarCheck, BookOpen, NotebookPen, MessageCircle,
+  Lightbulb, Code2, Rocket, Calculator, CalendarCheck, BookOpen, NotebookPen, MessageCircle, LayoutDashboard,
 } from "lucide-react";
 
 import ReactMarkdown from "react-markdown";
@@ -22,6 +22,7 @@ import { api, auth, getToken } from "./apiClient";
 import OwnerDashboard from "./OwnerDashboard";
 import NotesWidget from "./NotesWidget";
 import FeatureHub from "./FeatureHub";
+import DashboardView from "./DashboardView";
 import JSZip from "jszip";
 import GlobalLogo from "./GlobalLogo";
 import StartIntro from "./StartIntro";
@@ -493,6 +494,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showWebsiteBuilder, setShowWebsiteBuilder] = useState(false);
   const [showFeatureHub, setShowFeatureHub] = useState(false);
+  const [showDashboardCreator, setShowDashboardCreator] = useState(false);
   const [websitePrompt, setWebsitePrompt] = useState("");
   const [websiteLoading, setWebsiteLoading] = useState(false);
   const [websiteError, setWebsiteError] = useState("");
@@ -840,6 +842,7 @@ export default function App() {
           content: data.answer,
           sources: Array.isArray(data.sources) ? data.sources : [],
           excelData: data.excelData || null,
+          dashboardData: data.dashboardData || null,
           excelDownloadUrl,
           excelFileName,
         },
@@ -1124,6 +1127,7 @@ export default function App() {
               feedback: undefined,
               sources: Array.isArray(data.sources) ? data.sources : [],
               excelData: data.excelData || null,
+              dashboardData: data.dashboardData || null,
               excelDownloadUrl,
               excelFileName,
             }
@@ -1298,6 +1302,7 @@ export default function App() {
       setError("Could not copy the answer.");
     }
   }
+
 
   // --------------------------------------------------
   // PREFERENCES, GUIDE, TITLES (per signed-in user)
@@ -1800,13 +1805,24 @@ export default function App() {
                   }}><Eye size={16} /> View</button>
                   <button type="button" onClick={() => downloadWebsiteZip(generatedWebsite)}><Download size={16} /> Download ZIP</button>
                 </div>
-                <p className="gb-website-help">Download ZIP pannitu extract செய்து VS Code-la folder open pannalaam.</p>
+                <p className="gb-website-help">You can download the ZIP, extract it, and then open the folder in VS Code.</p>
               </div>
             )}
           </section>
         </div>
       )}
       {showSms && <SmsFriend user={authUser} sms={sms} onClose={() => setShowSms(false)} />}
+      {showDashboardCreator && (
+        <div className="gx-dashboard-creator-overlay" role="dialog" aria-modal="true" aria-label="Dashboard Creator">
+          <section className="gx-dashboard-creator-panel">
+            <header className="gx-dashboard-creator-header">
+              <div><strong>Dashboard Creator</strong><span>Create and customize your data dashboard</span></div>
+              <button type="button" onClick={() => setShowDashboardCreator(false)} aria-label="Close Dashboard Creator"><X size={20} /></button>
+            </header>
+            <iframe title="Dashboard Creator" src="/dashboard/index.html" />
+          </section>
+        </div>
+      )}
       <NotesWidget userId={authUser.id} />
       {viewerImageUrl && (
         <div className="gb-image-viewer">
@@ -1847,6 +1863,9 @@ export default function App() {
             <MessageCircle size={17} /> SMS Friend
             {sms.total > 0 && <b className="gx-side-badge">{sms.total > 99 ? "99+" : sms.total}</b>}
           </button>
+          <button type="button" onClick={() => { setShowDashboardCreator(true); setSidebarOpen(false); }}>
+            <LayoutDashboard size={17} /> Dashboard Creator
+          </button>
           <button type="button" onClick={() => { setShowWebsiteBuilder(true); setSidebarOpen(false); }}>
             <Globe2 size={17} /> Website Creator
           </button>
@@ -1854,11 +1873,6 @@ export default function App() {
             onClick={() => { toggleTemporary(); setSidebarOpen(false); }}>
             <Ghost size={17} /> {temporary ? "Leave temporary chat" : "Temporary chat"}
           </button>
-          {messages.length > 0 && (
-            <button type="button" onClick={() => { exportChat(); setSidebarOpen(false); }}>
-              <FileDown size={17} /> Export chat
-            </button>
-          )}
         </div>
 
         <div className="gb-history-list gx-history">
@@ -2030,6 +2044,10 @@ export default function App() {
                                   <button type="button" onClick={() => downloadWebsiteZip(message.website)}><Download size={16} /> Download ZIP</button>
                                 </div>
                               </div>
+                            )}
+
+                            {message.dashboardData && (
+                              <DashboardView data={message.dashboardData} />
                             )}
 
                             {message.excelDownloadUrl && (

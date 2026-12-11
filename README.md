@@ -26,7 +26,7 @@ The Vite development server proxies `/api` to the Express server on port 3001. F
 
 ## API-only AI provider fallback
 
-The backend supports API-key-only inference; it does not require a local knowledge dataset. Provider order is Groq, then Gemini, then Cloudflare Workers AI when configured. Configure `GROQ_API_KEY`, `GEMINI_API_KEY`, and (optionally) `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` in the server environment. `GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`; confirm that this model is available to your Google AI Studio project and on its free tier before deployment. Cloudflare's default model is `@cf/zai-org/glm-4.7-flash`, which Cloudflare lists among models available on its Workers Free plan. The router does not silently switch to paid providers. Cloudflare is skipped for image requests; Gemini handles image fallback.
+The backend supports API-key-only inference; it does not require a local knowledge dataset. Configure up to 10 Groq keys (`GROQ_API_KEY` through `GROQ_API_KEY_10`) and up to 10 Gemini keys (`GEMINI_API_KEY` through `GEMINI_API_KEY_10`). The text router starts each new request from the next provider after the last successful key; if a key fails, it tries the remaining configured providers in circular order. Optional Cloudflare Workers AI is appended after the Groq and Gemini pools. Image understanding has a separate pool of up to five Gemini keys (`IMAGE_GEMINI_API_KEY` through `IMAGE_GEMINI_API_KEY_5`). These are image-understanding keys only; image generation is not implemented by this project version. Configure keys only in the server `.env` file and never expose them in frontend code. `GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`; confirm that this model is available to your Google AI Studio project and on its free tier before deployment. Cloudflare's default model is `@cf/zai-org/glm-4.7-flash`, which Cloudflare lists among models available on its Workers Free plan. The router does not silently switch to paid providers. Cloudflare is skipped for image requests; Gemini handles image fallback.
 
 Chat requests send only a bounded recent history (up to 6 messages / 5,000 characters), and the default chat output cap is 2,048 tokens. Set `CHAT_MAX_OUTPUT_TOKENS` between 512 and 4,096 if you need to tune response length. Spreadsheet and website-generation tasks keep their larger task-specific output caps and use the same provider fallback.
 
@@ -93,3 +93,16 @@ The API process claims and processes the queued task itself (`CHAT_INLINE_WORKER
 * `GET/POST /api/internal/run-worker` with header `x-chat-worker-secret: <CHAT_WORKER_SECRET>` (or `Authorization: Bearer <CHAT_WORKER_SECRET>`) — processes one task; point any cron service at it for extra safety.
 
 The queue claims tasks atomically with `FOR UPDATE SKIP LOCKED`, renews leases, and checks a fencing token on completion, so several workers can run at once. Delivery is at-least-once; an AI provider call cannot be made exactly-once if a worker crashes after the provider accepted it but before the result is saved.
+
+
+## Dashboard Creator (integrated)
+The sidebar includes **Dashboard Creator** directly below **SMS Friend**. It opens the integrated Prompt Dashboard Studio. The dashboard source is in `dashboard-studio/` and is built into `public/dashboard/` before the main app starts or builds.
+
+After extracting this project, run:
+
+```bash
+npm install
+npm run dev
+```
+
+For a production build, run `npm run build`.

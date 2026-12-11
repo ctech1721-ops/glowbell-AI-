@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "dev": "npm run build:dashboard && concurrently \"npm run server\" \"npm run client\"",
     "client": "vite --host 0.0.0.0",
     "server": "node server/index.js",
-    "build": "vite build",
+    "build": "npm run build:dashboard && vite build",
     "start": "node server/index.js",
     "worker": "node server/worker.js",
     "db:setup": "node scripts/setup-db.js",
-    "db:migrate-from-supabase": "node scripts/migrate-from-supabase.js"
+    "db:migrate-from-supabase": "node scripts/migrate-from-supabase.js",
+    "build:dashboard": "vite build --config vite.dashboard.config.js"
   },
   "dependencies": {
     "@huggingface/inference": "^4.13.32",
@@ -34,7 +35,10 @@
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "papaparse": "^5.4.1",
+    "recharts": "^2.15.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
