@@ -198,12 +198,6 @@ export default function Auth({ onLogin, onOwnerLogin, recovery = false, onRecove
           </>
         )}
 
-        {mode === "login" && (
-          <button className="gx-auth-switch" type="button" style={{ marginTop: 0, textAlign: "right" }}
-            onClick={() => { setMode("forgot"); setError(""); setNotice(""); setPassword(""); }}>
-            Forgot password?
-          </button>
-        )}
         </>)}
 
         {error && <p role="alert" className="gx-auth-error">{error}</p>}
